@@ -1,6 +1,9 @@
 node_modules
 dist
+public/games
 *.tsbuildinfo
+.vite
+.vite-temp
 .DS_Store
 *.log
 .env

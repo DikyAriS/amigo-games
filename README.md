@@ -1,27 +1,41 @@
-# AGIMO Motion-Edu — Dashboard Terpadu 8 Game 🎮🖐️
+# AGIMO Motion-Edu — Amigo Games (Portal 8 Game) 🎮🖐️
 
-Satu website terpadu yang menggabungkan **Game 1 hingga Game 8** ke dalam satu portal menu interaktif dengan kontrol gerakan tangan (*webcam hand-tracking* MediaPipe offline) serta mode fallback mouse/keyboard/simulator.
+Satu repositori terpadu yang menggabungkan **Game 1 hingga Game 8** ke dalam satu portal edukasi interaktif dengan kontrol gerakan tangan (*webcam hand-tracking* MediaPipe offline) serta mode fallback mouse/keyboard/simulator.
 
-## Daftar Game di Portal
-1. **Game 1 — AGIMO Pop-Learn** (`🎈`): Pecahkan balon matematika & huruf A–Z.
-2. **Game 2 — AGIMO Sort-Master** (`🦖`): Pilah bangun datar, hewan, tumbuhan & lawan kata.
-3. **Game 3 — AGIMO Step-Hero** (`🐠`): Urutkan huruf, angka, susun kata, dan metamorfosis.
-4. **Game 4 — AGIMO Trace-Magic** (`🪄`): Jiplak huruf, angka, bentuk dasar & garis pra-menulis.
-5. **Game 5 — AGIMO Finger-Count** (`🖐️`): Berhitung konkret 1–10 dengan mengangkat jari asli.
-6. **Game 6 — AGIMO Match-Link** (`🌈`): Tarik kabel pelangi (jam analog, bilingual ID–EN, panca indra).
-7. **Game 7 — AGIMO Balance-Quest** (`⚖️`): Timbangan fisika, perbandingan `< = >`, dan pecahan pizza/kue.
-8. **Game 8 — AGIMO Sign-Hero** (`🤟`): Belajar bahasa isyarat angka, huruf dasar, dan salam.
+## Struktur Proyek
 
-## Cara Menjalankan Semua Game (1 Server Saja)
+```text
+amigo-games/
+├── src/                  # Portal utama & dashboard pemilih 8 game
+├── games/
+│   ├── game1/            # AGIMO Pop-Learn (Matematika & Huruf)
+│   ├── game2/            # AGIMO Sort-Master (Kategorisasi & Sains)
+│   ├── game3/            # AGIMO Step-Hero (Urutan & Pola)
+│   ├── game4/            # AGIMO Trace-Magic (Pra-Menulis & Jiplak)
+│   ├── game5/            # AGIMO Finger-Count (Berhitung Jari 1–10)
+│   ├── game6/            # AGIMO Match-Link (Jam Analog & Bilingual)
+│   ├── game7/            # AGIMO Balance-Quest (Timbangan & Pecahan)
+│   └── game8/            # AGIMO Sign-Hero (Bahasa Isyarat Dasar)
+├── shared/               # Utilitas & konfigurasi Vite bersama untuk seluruh game
+├── public/
+│   ├── models/           # Model MediaPipe hand_landmarker.task (1 salinan bersama)
+│   └── wasm/             # Runtime WASM MediaPipe lokal (1 salinan bersama)
+├── scripts/              # Script build & sinkronisasi game ke portal
+└── docs/references/      # Referensi desain visual awal
+```
+
+## Instalasi & Menjalankan
+
 ```bash
-cd /home/kaii/project/agimo
+npm install
 npm run dev -- --host 127.0.0.1
 ```
-Lalu buka **`http://127.0.0.1:5173`** di browser!
 
-## Memperbarui Bundle Game (Jika Ada Perubahan di game1..game8)
-```bash
-cd /home/kaii/project/agimo
-npm run build:all
-```
-Perintah ini otomatis mem-build ulang `game1`–`game8` ke `public/games/game1..game8/` lalu mem-build portal utama.
+Lalu buka **`http://127.0.0.1:5173`** di browser.
+
+## Perintah Penting
+
+- `npm run dev` — Otomatis sinkronisasi bundle game yang berubah lalu menjalankan server portal.
+- `npm run build` — Mem-build ulang `games/game1..game8` ke `public/games/` dan mem-build portal produksi ke `dist/`.
+- `npm run typecheck` — Menjalankan TypeScript typecheck untuk portal dan seluruh 8 game.
+- `npm run sync-games` — Memaksa build ulang seluruh `games/game1..game8` ke `public/games/`.

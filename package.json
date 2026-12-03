@@ -1,21 +1,32 @@
 {
-  "name": "agimo-portal",
+  "name": "amigo-games",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "workspaces": [
+    "games/*"
+  ],
   "scripts": {
     "sync-games": "node scripts/sync-games.mjs",
+    "sync-games:if-dirty": "node scripts/sync-games.mjs --if-dirty",
+    "predev": "npm run sync-games:if-dirty",
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "build:all": "npm run sync-games && npm run build",
+    "typecheck": "tsc -b && npm run typecheck --workspaces --if-present",
+    "build": "npm run sync-games && tsc -b && vite build",
+    "build:all": "npm run build",
+    "prepreview": "npm run sync-games:if-dirty",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
+    "canvas-confetti": "^1.9.4",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
