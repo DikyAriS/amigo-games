@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { ControllerSettings, loadControllerSettings } from '@shared/controllerCore';
 import { GameMode, GameScreen, HandTrackingState, Question } from '../types/game';
 import { GameEngine } from '../game/gameEngine';
 import { HandDetector } from '../vision/handDetector';
@@ -38,7 +39,9 @@ export const GameView: React.FC = () => {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(true);
   const [showPiP, setShowPiP] = useState<boolean>(true);
-  const [pinchSensitivity, setPinchSensitivity] = useState<number>(1.0);
+  const [controllerSettings, setControllerSettings] = useState<ControllerSettings>(() =>
+    loadControllerSettings()
+  );
 
   // Vision state
   const [handState, setHandState] = useState<HandTrackingState>({
@@ -99,10 +102,9 @@ export const GameView: React.FC = () => {
     };
   }, []);
 
-  // Initialize HandDetector
+  // Initialize HandDetector once on mount
   useEffect(() => {
     const detector = new HandDetector({
-      pinchSensitivity,
       mirrored: true,
       onFrame: (state) => {
         setHandState(state);
@@ -110,9 +112,11 @@ export const GameView: React.FC = () => {
           gameEngineRef.current.updateHandState(state);
         }
       },
+      onSettingsChange: setControllerSettings,
     });
 
     handDetectorRef.current = detector;
+    setControllerSettings(detector.getControllerSettings());
 
     // Preload MediaPipe model in background so it's already ready
     detector.initialize().catch((err) => {
@@ -122,7 +126,7 @@ export const GameView: React.FC = () => {
     return () => {
       detector.destroy();
     };
-  }, [pinchSensitivity]);
+  }, []);
 
   // Handle Canvas resize
   const handleResize = useCallback(() => {
@@ -143,7 +147,7 @@ export const GameView: React.FC = () => {
   }, [handleResize]);
 
   // Start Camera
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     if (!handDetectorRef.current || !videoRef.current) return;
     setIsCameraLoading(true);
     setCameraError(null);
@@ -159,7 +163,7 @@ export const GameView: React.FC = () => {
       setIsCameraLoading(false);
       setIsCameraActive(false);
     }
-  };
+  }, []);
 
   // Mouse fallback handler for desktop/laptop without camera
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -244,13 +248,6 @@ export const GameView: React.FC = () => {
     setScreen('start');
   };
 
-  const handleChangeSensitivity = (val: number) => {
-    setPinchSensitivity(val);
-    if (handDetectorRef.current) {
-      handDetectorRef.current.setSensitivity(val);
-    }
-  };
-
   return (
     <div
       ref={containerRef}
@@ -312,6 +309,8 @@ export const GameView: React.FC = () => {
         handState={handState}
         videoRef={videoRef}
         visible={screen === 'playing' && showPiP}
+        controllerSettings={controllerSettings}
+        onCalibrateCenter={() => handDetectorRef.current?.calibrateCenterFromCurrentHand()}
       />
 
       {/* Screen 1: Start Menu */}
@@ -328,8 +327,9 @@ export const GameView: React.FC = () => {
       )}
 
       {/* Screen 2: Camera Setup & Calibration */}
-      {screen === 'camera_setup' && (
+      {screen === 'camera_setup' && handDetectorRef.current && (
         <CameraSetupScreen
+          handDetector={handDetectorRef.current}
           handState={handState}
           videoRef={videoRef}
           isCameraLoading={isCameraLoading}
@@ -338,8 +338,6 @@ export const GameView: React.FC = () => {
           onRequestCamera={startCamera}
           onStartGame={handleStartGame}
           onUseMouseFallback={handleUseMouseFallback}
-          pinchSensitivity={pinchSensitivity}
-          onChangeSensitivity={handleChangeSensitivity}
         />
       )}
 

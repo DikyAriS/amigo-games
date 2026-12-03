@@ -25,6 +25,8 @@ export interface HandTrackingState {
   landmarks: HandLandmark[] | null;
   handSize: number;
   source: 'webcam' | 'mouse';
+  nearCameraEdge?: boolean;
+  rawAnchor?: Point2D;
 }
 
 export interface MatchItemVisual {

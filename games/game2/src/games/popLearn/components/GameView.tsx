@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { ControllerSettings, loadControllerSettings } from '@shared/controllerCore';
 import { GameMode, GameScreen, HandTrackingState, Question } from '../../../types/game';
 import { GameEngine } from '../game/gameEngine';
 import { HandDetector } from '../../../vision/handDetector';
@@ -42,7 +43,9 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(true);
   const [showPiP, setShowPiP] = useState<boolean>(true);
-  const [pinchSensitivity, setPinchSensitivity] = useState<number>(1.0);
+  const [controllerSettings, setControllerSettings] = useState<ControllerSettings>(() =>
+    loadControllerSettings()
+  );
 
   // Vision state
   const [handState, setHandState] = useState<HandTrackingState>({
@@ -103,10 +106,9 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
     };
   }, []);
 
-  // Initialize HandDetector
+  // Initialize HandDetector once on mount
   useEffect(() => {
     const detector = new HandDetector({
-      pinchSensitivity,
       mirrored: true,
       onFrame: (state) => {
         setHandState(state);
@@ -114,9 +116,11 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
           gameEngineRef.current.updateHandState(state);
         }
       },
+      onSettingsChange: setControllerSettings,
     });
 
     handDetectorRef.current = detector;
+    setControllerSettings(detector.getControllerSettings());
 
     // Preload MediaPipe model in background so it's already ready
     detector.initialize().catch((err) => {
@@ -126,7 +130,7 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
     return () => {
       detector.destroy();
     };
-  }, [pinchSensitivity]);
+  }, []);
 
   // Handle Canvas resize
   const handleResize = useCallback(() => {
@@ -248,13 +252,6 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
     setScreen('start');
   };
 
-  const handleChangeSensitivity = (val: number) => {
-    setPinchSensitivity(val);
-    if (handDetectorRef.current) {
-      handDetectorRef.current.setSensitivity(val);
-    }
-  };
-
   return (
     <div
       ref={containerRef}
@@ -316,6 +313,8 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
         handState={handState}
         videoRef={videoRef}
         visible={screen === 'playing' && showPiP}
+        controllerSettings={controllerSettings}
+        onCalibrateCenter={() => handDetectorRef.current?.calibrateCenterFromCurrentHand()}
       />
 
       {/* Screen 1: Start Menu */}
@@ -333,8 +332,9 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
       )}
 
       {/* Screen 2: Camera Setup & Calibration */}
-      {screen === 'camera_setup' && (
+      {screen === 'camera_setup' && handDetectorRef.current && (
         <CameraSetupScreen
+          handDetector={handDetectorRef.current}
           handState={handState}
           videoRef={videoRef}
           isCameraLoading={isCameraLoading}
@@ -343,8 +343,6 @@ export const GameView: React.FC<PopLearnGameViewProps> = ({ onBackToHub }) => {
           onRequestCamera={startCamera}
           onStartGame={handleStartGame}
           onUseMouseFallback={handleUseMouseFallback}
-          pinchSensitivity={pinchSensitivity}
-          onChangeSensitivity={handleChangeSensitivity}
         />
       )}
 

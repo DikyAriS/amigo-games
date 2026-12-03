@@ -11,6 +11,7 @@
     "sync-games:if-dirty": "node scripts/sync-games.mjs --if-dirty",
     "predev": "npm run sync-games:if-dirty",
     "dev": "vite",
+    "test": "node --experimental-strip-types --test scripts/controllerCore.test.ts",
     "typecheck": "tsc -b && npm run typecheck --workspaces --if-present",
     "build": "npm run sync-games && tsc -b && vite build",
     "build:all": "npm run build",

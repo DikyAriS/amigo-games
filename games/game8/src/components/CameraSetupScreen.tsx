@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Camera, Hand, CheckCircle2, AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
+import { LiveCameraCanvas } from '@shared/LiveCameraCanvas';
 import { SignTrackingState } from '../types/game';
 
 interface CameraSetupScreenProps {
@@ -25,66 +26,42 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
   onStartWithMouse,
   onBack,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
   useEffect(() => {
     if (!isCameraActive && !isCameraLoading && !cameraError) {
       onRequestCamera();
     }
   }, [isCameraActive, isCameraLoading, cameraError, onRequestCamera]);
 
-  useEffect(() => {
-    let animId = 0;
-    const render = () => {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (video && video.readyState >= 2) {
-            ctx.save();
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            if (signState.landmarks) {
-              signState.landmarks.forEach((pt, idx) => {
-                ctx.beginPath();
-                ctx.arc(pt.x * canvas.width, pt.y * canvas.height, [4, 8, 12, 16, 20].includes(idx) ? 7 : 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#34d399';
-                ctx.fill();
-              });
-            }
-            ctx.restore();
-          } else {
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-        }
-      }
-      animId = requestAnimationFrame(render);
-    };
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [videoRef, signState]);
-
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 40, background: 'linear-gradient(180deg, #ffedd5 0%, #dcfce7 100%)', padding: '20px 26px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', overflowY: 'auto' }}>
       <h2 style={{ fontSize: '1.85rem', fontWeight: 900, color: '#2563eb', marginBottom: 4 }}>🤟 Siapkan Kamera Bahasa Isyarat</h2>
       <p style={{ color: '#475569', fontWeight: 700, fontSize: '0.92rem', marginBottom: 14 }}>
-        Tunjukkan tanganmu ke kamera, atau pakai Simulator Tangan Virtual di Mode Mouse!
+        Tunjukkan tanganmu ke kamera lebar, atau pakai Simulator Tangan Virtual di Mode Mouse!
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18, width: '100%', maxWidth: 880, marginBottom: 12 }}>
-        <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 22, border: '3.5px solid #1e293b', overflow: 'hidden', background: '#1e293b', boxShadow: '0 5px 0 #1e293b' }}>
-          <canvas ref={canvasRef} width={640} height={480} style={{ width: '100%', height: '100%', display: 'block' }} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18, width: '100%', maxWidth: 920, marginBottom: 12, alignItems: 'center' }}>
+        <div style={{ position: 'relative', aspectRatio: '16 / 9', borderRadius: 22, border: `3.5px solid ${signState.nearCameraEdge ? '#f59e0b' : '#1e293b'}`, overflow: 'hidden', background: '#1e293b', boxShadow: '0 5px 0 #1e293b' }}>
+          <LiveCameraCanvas
+            videoRef={videoRef}
+            hands={signState.landmarks ? [signState.landmarks] : undefined}
+            isDetected={signState.isDetected}
+            nearEdge={signState.nearCameraEdge}
+            showReticle={false}
+            active={!isCameraLoading && !cameraError}
+          />
           {isCameraLoading && (
             <div style={ov}><RefreshCw size={30} style={{ animation: 'spin 1s linear infinite', marginBottom: 8, color: '#fde047' }} /><span>Menghubungkan Webcam...</span></div>
           )}
           {!isCameraLoading && !cameraError && (
-            <div style={{ position: 'absolute', top: 10, left: 10, background: signState.isDetected ? '#22c55e' : '#fde047', border: '2px solid #1e293b', borderRadius: 10, padding: '4px 10px', fontWeight: 900, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <div style={{ position: 'absolute', top: 10, left: 10, background: signState.nearCameraEdge ? '#f59e0b' : signState.isDetected ? '#22c55e' : '#fde047', border: '2px solid #1e293b', borderRadius: 10, padding: '4px 10px', fontWeight: 900, fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 5 }}>
               {signState.isDetected ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
-              <span>{signState.isDetected ? 'Tangan Terdeteksi!' : 'Tunjukkan Tanganmu'}</span>
+              <span>
+                {signState.nearCameraEdge
+                  ? 'Tangan terlalu pinggir — geser ke tengah'
+                  : signState.isDetected
+                    ? 'Tangan Terdeteksi!'
+                    : 'Tunjukkan Tanganmu'}
+              </span>
             </div>
           )}
           {cameraError && (

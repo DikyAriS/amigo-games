@@ -23,6 +23,7 @@ export interface FingerTrackingState {
   rawFingers: number;
   hands: DetectedHandInfo[];
   source: 'webcam' | 'fallback';
+  nearCameraEdge?: boolean;
 }
 
 export interface FingerRound {

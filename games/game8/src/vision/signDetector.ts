@@ -1,4 +1,9 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import {
+  HAND_LOSS_GRACE_MS,
+  areHandsNearCameraBorder,
+  requestWideCameraStream,
+} from '@shared/controllerCore';
 import { FingerPose, HandLandmark, ShapeMode, SignTrackingState } from '../types/game';
 
 export interface SignDetectorOptions {
@@ -12,6 +17,8 @@ export class SignDetector {
   private isRunning = false;
   private animFrameId: number | null = null;
   private lastVideoTime = -1;
+  private lastDetectedPerfMs = 0;
+  private hasHadDetection = false;
   private initPromise: Promise<void> | null = null;
   private listeners: Set<(state: SignTrackingState) => void> = new Set();
 
@@ -20,6 +27,7 @@ export class SignDetector {
     pose: { thumb: false, index: false, middle: false, ring: false, pinky: false, shapeMode: 'normal' },
     landmarks: null,
     source: 'webcam',
+    nearCameraEdge: false,
   };
 
   constructor(options?: SignDetectorOptions) {
@@ -46,8 +54,8 @@ export class SignDetector {
           runningMode: 'VIDEO',
           numHands: 1,
           minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.4,
         });
       } catch {
         this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
@@ -55,8 +63,8 @@ export class SignDetector {
           runningMode: 'VIDEO',
           numHands: 1,
           minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.4,
         });
       }
     })();
@@ -84,14 +92,7 @@ export class SignDetector {
       return this.stream;
     }
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('Webcam tidak didukung. Gunakan Simulator Tangan Interaktif di layar.');
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 60 }, facingMode: 'user' },
-      audio: false,
-    });
+    const stream = await requestWideCameraStream();
     this.stream = stream;
     this.video.srcObject = stream;
 
@@ -128,16 +129,31 @@ export class SignDetector {
     if (this.video.currentTime === this.lastVideoTime) return;
     this.lastVideoTime = this.video.currentTime;
 
+    const nowMs = performance.now();
     try {
-      const res = this.handLandmarker.detectForVideo(this.video, performance.now());
+      const res = this.handLandmarker.detectForVideo(this.video, nowMs);
       if (!res.landmarks || res.landmarks.length === 0) {
-        this.state = { ...this.state, isDetected: false, landmarks: null };
+        if (this.hasHadDetection && nowMs - this.lastDetectedPerfMs <= HAND_LOSS_GRACE_MS) {
+          this.state = { ...this.state, landmarks: null, nearCameraEdge: false };
+          this.notify();
+          return;
+        }
+        this.hasHadDetection = false;
+        this.state = { ...this.state, isDetected: false, landmarks: null, nearCameraEdge: false };
         this.notify();
         return;
       }
+      this.hasHadDetection = true;
+      this.lastDetectedPerfMs = nowMs;
       const lm = res.landmarks[0];
       const pose = this.classifyPose(lm);
-      this.state = { isDetected: true, pose, landmarks: lm, source: 'webcam' };
+      this.state = {
+        isDetected: true,
+        pose,
+        landmarks: lm,
+        source: 'webcam',
+        nearCameraEdge: areHandsNearCameraBorder([lm]),
+      };
       this.notify();
     } catch {
       // ignore
@@ -206,6 +222,7 @@ export class SignDetector {
 
   public stop() {
     this.isRunning = false;
+    this.hasHadDetection = false;
     if (this.animFrameId !== null) {
       cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;

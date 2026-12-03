@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { ControllerSettings, loadControllerSettings } from '@shared/controllerCore';
 import { AcademicLevelId, SortMasterStats } from '../../../types/sortMaster';
 import { GameScreen, HandTrackingState } from '../../../types/game';
 import { ACADEMIC_LEVELS } from '../academicDataset';
@@ -46,7 +47,9 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
   // Settings
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [showPiP, setShowPiP] = useState<boolean>(true);
-  const [pinchSensitivity, setPinchSensitivity] = useState<number>(1.0);
+  const [controllerSettings, setControllerSettings] = useState<ControllerSettings>(() =>
+    loadControllerSettings()
+  );
 
   // Vision
   const [isCameraLoading, setIsCameraLoading] = useState<boolean>(false);
@@ -118,10 +121,9 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Initialize HandDetector & preload model
+  // Initialize HandDetector & preload model once on mount
   useEffect(() => {
     const detector = new HandDetector({
-      pinchSensitivity,
       mirrored: true,
       onFrame: (state) => {
         setHandState(state);
@@ -129,9 +131,11 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
           engineRef.current.updateHandState(state);
         }
       },
+      onSettingsChange: setControllerSettings,
     });
 
     handDetectorRef.current = detector;
+    setControllerSettings(detector.getControllerSettings());
 
     detector.initialize().catch((err) => {
       console.warn('Preload MediaPipe HandLandmarker in SortMaster:', err);
@@ -141,7 +145,7 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
       detector.destroy();
       handDetectorRef.current = null;
     };
-  }, [pinchSensitivity]);
+  }, []);
 
   // Start Camera
   const startCamera = useCallback(async () => {
@@ -161,14 +165,6 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
       setIsCameraActive(false);
     }
   }, []);
-
-  // Handle sensitivity change
-  const handleSetSensitivity = (val: number) => {
-    setPinchSensitivity(val);
-    if (handDetectorRef.current) {
-      handDetectorRef.current.setSensitivity(val);
-    }
-  };
 
   // Sound toggle
   const handleToggleSound = () => {
@@ -371,6 +367,8 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
         handState={handState}
         videoRef={videoRef}
         visible={screen === 'playing' && showPiP}
+        controllerSettings={controllerSettings}
+        onCalibrateCenter={() => handDetectorRef.current?.calibrateCenterFromCurrentHand()}
       />
 
       {/* Screens / Modals */}
@@ -385,15 +383,14 @@ export const SortMasterGameView: React.FC<SortMasterGameViewProps> = ({ onBackTo
         />
       )}
 
-      {screen === 'camera_setup' && (
+      {screen === 'camera_setup' && handDetectorRef.current && (
         <SortMasterCameraSetup
+          handDetector={handDetectorRef.current}
           videoRef={videoRef}
           handState={handState}
           isLoading={isCameraLoading}
           isCameraActive={isCameraActive}
           cameraError={cameraError}
-          pinchSensitivity={pinchSensitivity}
-          onSetSensitivity={handleSetSensitivity}
           onStartPlaying={handleLaunchGameplay}
           onUseMouseFallback={handleUseMouseFallback}
           onRequestCamera={startCamera}

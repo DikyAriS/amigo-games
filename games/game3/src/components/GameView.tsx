@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { ControllerSettings, loadControllerSettings } from '@shared/controllerCore';
 import { GameScreen, HandTrackingState, StepLevel, GameStats } from '../types/game';
 import { StepHeroEngine } from '../game/stepHeroEngine';
 import { HandDetector } from '../vision/handDetector';
@@ -68,6 +69,9 @@ export const GameView: React.FC = () => {
   const [isCameraLoading, setIsCameraLoading] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isUsingMouse, setIsUsingMouse] = useState<boolean>(false);
+  const [controllerSettings, setControllerSettings] = useState<ControllerSettings>(() =>
+    loadControllerSettings()
+  );
 
   // Initialize HandDetector on mount
   useEffect(() => {
@@ -78,9 +82,11 @@ export const GameView: React.FC = () => {
           engineRef.current.updateHandState(state);
         }
       },
+      onSettingsChange: setControllerSettings,
     });
 
     handDetectorRef.current = detector;
+    setControllerSettings(detector.getControllerSettings());
 
     return () => {
       detector.destroy();
@@ -318,6 +324,8 @@ export const GameView: React.FC = () => {
               onTogglePiP={() => setShowPiP(!showPiP)}
               isCameraActive={isCameraActive}
               isUsingMouse={isUsingMouse}
+              controllerSettings={controllerSettings}
+              onCalibrateCenter={() => handDetectorRef.current?.calibrateCenterFromCurrentHand()}
             />
           </>
         )}

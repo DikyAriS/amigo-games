@@ -1,4 +1,9 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import {
+  HAND_LOSS_GRACE_MS,
+  areHandsNearCameraBorder,
+  requestWideCameraStream,
+} from '@shared/controllerCore';
 import { DetectedHandInfo, FingerTrackingState, HandLandmark } from '../types/game';
 
 export interface FingerDetectorOptions {
@@ -12,6 +17,8 @@ export class FingerDetector {
   private isRunning: boolean = false;
   private animFrameId: number | null = null;
   private lastVideoTime: number = -1;
+  private lastDetectedPerfMs: number = 0;
+  private hasHadDetection: boolean = false;
   private initPromise: Promise<void> | null = null;
 
   private recentCounts: number[] = [];
@@ -24,6 +31,7 @@ export class FingerDetector {
     rawFingers: 0,
     hands: [],
     source: 'webcam',
+    nearCameraEdge: false,
   };
 
   constructor(options?: FingerDetectorOptions) {
@@ -53,8 +61,8 @@ export class FingerDetector {
           runningMode: 'VIDEO',
           numHands: 2,
           minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.4,
         });
       } catch {
         this.handLandmarker = await HandLandmarker.createFromOptions(vision, {
@@ -65,8 +73,8 @@ export class FingerDetector {
           runningMode: 'VIDEO',
           numHands: 2,
           minHandDetectionConfidence: 0.5,
-          minHandPresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minHandPresenceConfidence: 0.4,
+          minTrackingConfidence: 0.4,
         });
       }
     })();
@@ -96,14 +104,7 @@ export class FingerDetector {
       return this.stream;
     }
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('Webcam tidak didukung di browser ini. Gunakan tombol angka / keyboard sebagai gantinya.');
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 60 }, facingMode: 'user' },
-      audio: false,
-    });
+    const stream = await requestWideCameraStream();
     this.stream = stream;
     this.video.srcObject = stream;
 
@@ -140,10 +141,21 @@ export class FingerDetector {
     if (this.video.currentTime === this.lastVideoTime) return;
     this.lastVideoTime = this.video.currentTime;
 
+    const nowMs = performance.now();
     try {
-      const results = this.handLandmarker.detectForVideo(this.video, performance.now());
+      const results = this.handLandmarker.detectForVideo(this.video, nowMs);
       const allHands = results.landmarks || [];
       if (allHands.length === 0) {
+        if (this.hasHadDetection && nowMs - this.lastDetectedPerfMs <= HAND_LOSS_GRACE_MS) {
+          this.state = {
+            ...this.state,
+            hands: [],
+            nearCameraEdge: false,
+          };
+          this.notify();
+          return;
+        }
+        this.hasHadDetection = false;
         this.recentCounts = [];
         this.state = {
           isDetected: false,
@@ -152,11 +164,14 @@ export class FingerDetector {
           rawFingers: 0,
           hands: [],
           source: 'webcam',
+          nearCameraEdge: false,
         };
         this.notify();
         return;
       }
 
+      this.hasHadDetection = true;
+      this.lastDetectedPerfMs = nowMs;
       const handInfos: DetectedHandInfo[] = allHands.slice(0, 2).map((lm) => this.classifyHand(lm));
       const rawTotal = Math.min(10, handInfos.reduce((acc, h) => acc + h.count, 0));
 
@@ -171,6 +186,7 @@ export class FingerDetector {
         rawFingers: rawTotal,
         hands: handInfos,
         source: 'webcam',
+        nearCameraEdge: areHandsNearCameraBorder(allHands.slice(0, 2)),
       };
       this.notify();
     } catch {
@@ -241,6 +257,7 @@ export class FingerDetector {
 
   public stop() {
     this.isRunning = false;
+    this.hasHadDetection = false;
     if (this.animFrameId !== null) {
       cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;

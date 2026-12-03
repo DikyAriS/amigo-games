@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Camera, Keyboard, CheckCircle2, AlertTriangle, ArrowRight, RefreshCw } from 'lucide-react';
+import { LiveCameraCanvas } from '@shared/LiveCameraCanvas';
 import { FingerTrackingState } from '../types/game';
 
 interface CameraSetupScreenProps {
@@ -25,49 +26,11 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
   onStartWithMouse,
   onBack,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
   useEffect(() => {
     if (!isCameraActive && !isCameraLoading && !cameraError) {
       onRequestCamera();
     }
   }, [isCameraActive, isCameraLoading, cameraError, onRequestCamera]);
-
-  useEffect(() => {
-    let animId = 0;
-    const render = () => {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (video && video.readyState >= 2) {
-            ctx.save();
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            for (const hand of fingerState.hands) {
-              hand.landmarks.forEach((pt, idx) => {
-                const isTip = [4, 8, 12, 16, 20].includes(idx);
-                ctx.beginPath();
-                ctx.arc(pt.x * canvas.width, pt.y * canvas.height, isTip ? 7 : 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = isTip ? '#22c55e' : '#ffffff';
-                ctx.fill();
-              });
-            }
-            ctx.restore();
-          } else {
-            ctx.fillStyle = '#1c2e1e';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-        }
-      }
-      animId = requestAnimationFrame(render);
-    };
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [videoRef, fingerState]);
 
   return (
     <div
@@ -88,31 +51,39 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
         🖐️ Uji Hitung Jari Kamera
       </h2>
       <p style={{ color: '#451a03', fontWeight: 700, fontSize: '0.92rem', marginBottom: 14 }}>
-        Coba angkat 1 sampai 10 jari di depan kamera, atau pilih Mode Mouse / Tombol Angka.
+        Coba angkat 1 sampai 10 jari di depan kamera lebar, atau pilih Mode Mouse / Tombol Angka.
       </p>
 
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
           gap: 18,
           width: '100%',
-          maxWidth: 880,
+          maxWidth: 920,
           marginBottom: 12,
+          alignItems: 'center',
         }}
       >
         <div
           style={{
             position: 'relative',
-            aspectRatio: '4 / 3',
+            aspectRatio: '16 / 9',
             borderRadius: 22,
-            border: '3.5px solid #2d1e12',
+            border: `3.5px solid ${fingerState.nearCameraEdge ? '#f59e0b' : '#2d1e12'}`,
             overflow: 'hidden',
             background: '#1c2e1e',
             boxShadow: '0 5px 0 #2d1e12',
           }}
         >
-          <canvas ref={canvasRef} width={640} height={480} style={{ width: '100%', height: '100%', display: 'block' }} />
+          <LiveCameraCanvas
+            videoRef={videoRef}
+            hands={fingerState.hands.map((h) => h.landmarks)}
+            isDetected={fingerState.isDetected}
+            nearEdge={fingerState.nearCameraEdge}
+            showReticle={false}
+            active={!isCameraLoading && !cameraError}
+          />
 
           {isCameraLoading && (
             <div style={overlayStyle}>
@@ -127,7 +98,11 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
                 position: 'absolute',
                 top: 10,
                 left: 10,
-                background: fingerState.isDetected ? '#22c55e' : '#fde047',
+                background: fingerState.nearCameraEdge
+                  ? '#f59e0b'
+                  : fingerState.isDetected
+                    ? '#22c55e'
+                    : '#fde047',
                 color: '#0f172a',
                 border: '2px solid #0f172a',
                 borderRadius: 10,
@@ -140,7 +115,13 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
               }}
             >
               {fingerState.isDetected ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
-              <span>{fingerState.isDetected ? `${fingerState.handsCount} Tangan Terdeteksi` : 'Angkat Tanganmu'}</span>
+              <span>
+                {fingerState.nearCameraEdge
+                  ? 'Tangan terlalu pinggir — geser ke tengah'
+                  : fingerState.isDetected
+                    ? `${fingerState.handsCount} Tangan Terdeteksi`
+                    : 'Angkat Tanganmu'}
+              </span>
             </div>
           )}
 
@@ -198,7 +179,7 @@ export const CameraSetupScreen: React.FC<CameraSetupScreenProps> = ({
               <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#166534' }}>Jari Terangkat Terdeteksi</div>
             </div>
             <p style={{ fontSize: '0.84rem', color: '#57534e', fontWeight: 700 }}>
-              Tip: Untuk angka 6–10, angkat kedua tangan di depan kamera dengan jari terbuka jelas.
+              Tip: Untuk angka 6–10, angkat kedua tangan di depan kamera dengan jarak nyaman di area tengah frame.
             </p>
           </div>
 

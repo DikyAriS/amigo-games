@@ -14,6 +14,8 @@ export interface HandTrackingState {
   landmarks: Array<{ x: number; y: number; z: number }> | null;
   handSize: number;
   source: 'webcam' | 'mouse';
+  nearCameraEdge?: boolean;
+  rawAnchor?: { x: number; y: number };
 }
 
 export type VisualType = 'letter' | 'number' | 'word_part' | 'lifecycle' | 'pattern';

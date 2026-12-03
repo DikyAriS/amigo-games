@@ -197,7 +197,13 @@ export class MatchEngine {
 
   public updateHandState(state: HandTrackingState) {
     this.handState = state;
-    if (this.isPaused || !this.level || this.isCompleted || !state.isDetected) return;
+    if (!state.isDetected) {
+      this.draggingCard = null;
+      this.hoveredCard = null;
+      this.prevPinch = false;
+      return;
+    }
+    if (this.isPaused || !this.level || this.isCompleted) return;
 
     const cx = state.smoothedCursor.x * this.canvas.width;
     const cy = state.smoothedCursor.y * this.canvas.height;

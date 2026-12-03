@@ -242,7 +242,22 @@ export class BalanceEngine {
 
   public updateHandState(state: HandTrackingState) {
     this.handState = state;
-    if (this.isPaused || !state.isDetected || this.isCompleted || this.stageLocked) return;
+    if (!state.isDetected) {
+      if (this.draggingWeight) {
+        this.draggingWeight.inRightPan = false;
+        this.resetWeightHome(this.draggingWeight);
+        this.draggingWeight = null;
+      }
+      if (this.draggingSlice) {
+        this.draggingSlice.placed = false;
+        this.resetSliceHome(this.draggingSlice);
+        this.draggingSlice = null;
+      }
+      this.draggingSymbol = null;
+      this.prevPinch = false;
+      return;
+    }
+    if (this.isPaused || this.isCompleted || this.stageLocked) return;
 
     this.cursorX = state.smoothedCursor.x * this.canvas.width;
     this.cursorY = state.smoothedCursor.y * this.canvas.height;

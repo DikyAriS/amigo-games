@@ -59,7 +59,9 @@ function sharedMediaPipePlugin(): Plugin {
  * - Keeps production builds clean without duplicating MediaPipe binaries per game
  */
 export function createGameViteConfig(port: number): UserConfig {
+  const gameName = path.basename(process.cwd()) || String(port);
   return defineConfig({
+    cacheDir: path.resolve(ROOT_DIR, 'node_modules', '.vite-games', gameName),
     plugins: [react(), sharedMediaPipePlugin()],
     resolve: {
       alias: {

@@ -266,6 +266,11 @@ export class StepHeroEngine {
 
   private handleInteraction() {
     if (!this.handState || !this.handState.isDetected) {
+      if (this.grabbedFish) {
+        this.grabbedFish.isGrabbed = false;
+        this.grabbedFish.isReturning = true;
+        this.grabbedFish = null;
+      }
       this.prevPinch = false;
       return;
     }

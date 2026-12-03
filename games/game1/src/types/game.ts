@@ -58,6 +58,8 @@ export interface HandTrackingState {
   landmarks: Array<{ x: number; y: number; z: number }> | null;
   handSize: number;
   source: 'webcam' | 'mouse';
+  nearCameraEdge?: boolean;
+  rawAnchor?: { x: number; y: number };
 }
 
 export interface Particle {

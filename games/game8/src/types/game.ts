@@ -24,6 +24,7 @@ export interface SignTrackingState {
   pose: FingerPose;
   landmarks: HandLandmark[] | null;
   source: 'webcam' | 'virtual';
+  nearCameraEdge?: boolean;
 }
 
 export interface SignPrompt {

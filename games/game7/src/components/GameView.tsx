@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ControllerSettings, loadControllerSettings } from '@shared/controllerCore';
 import { BalanceLevel, BalanceStage, GameScreen, GameStats, HandTrackingState, ProgressMap } from '../types/game';
 import { BALANCE_LEVELS } from '../data/balanceLevels';
 import { HandDetector } from '../vision/handDetector';
@@ -60,6 +61,9 @@ export const GameView: React.FC = () => {
   const [isCameraLoading, setIsCameraLoading] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isUsingMouse, setIsUsingMouse] = useState(false);
+  const [controllerSettings, setControllerSettings] = useState<ControllerSettings>(() =>
+    loadControllerSettings()
+  );
 
   useEffect(() => {
     const detector = new HandDetector({
@@ -67,8 +71,10 @@ export const GameView: React.FC = () => {
         setHandState(st);
         engineRef.current?.updateHandState(st);
       },
+      onSettingsChange: setControllerSettings,
     });
     detectorRef.current = detector;
+    setControllerSettings(detector.getControllerSettings());
     return () => detector.destroy();
   }, []);
 
@@ -183,6 +189,8 @@ export const GameView: React.FC = () => {
               onTogglePiP={() => setShowPiP((p) => !p)}
               isCameraActive={isCameraActive}
               isUsingMouse={isUsingMouse}
+              controllerSettings={controllerSettings}
+              onCalibrateCenter={() => detectorRef.current?.calibrateCenterFromCurrentHand()}
             />
           </>
         )}

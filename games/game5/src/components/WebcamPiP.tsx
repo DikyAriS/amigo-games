@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Eye, EyeOff, Keyboard, Video } from 'lucide-react';
+import { LiveCameraCanvas } from '@shared/LiveCameraCanvas';
 import { FingerTrackingState } from '../types/game';
 
 interface WebcamPiPProps {
@@ -19,47 +20,15 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
   isCameraActive,
   isUsingMouse,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    if (!showPiP) return;
-    let animId = 0;
-    const draw = () => {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      if (canvas && video && video.readyState >= 2 && isCameraActive && !isUsingMouse) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.save();
-          ctx.translate(canvas.width, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          for (const h of fingerState.hands) {
-            h.landmarks.forEach((pt, idx) => {
-              ctx.beginPath();
-              ctx.arc(pt.x * canvas.width, pt.y * canvas.height, [4, 8, 12, 16, 20].includes(idx) ? 4.5 : 2, 0, Math.PI * 2);
-              ctx.fillStyle = [4, 8, 12, 16, 20].includes(idx) ? '#4ade80' : '#ffffff';
-              ctx.fill();
-            });
-          }
-          ctx.restore();
-        }
-      }
-      animId = requestAnimationFrame(draw);
-    };
-    animId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animId);
-  }, [showPiP, videoRef, fingerState, isCameraActive, isUsingMouse]);
-
   return (
     <div style={{ position: 'absolute', bottom: 12, right: 16, zIndex: 25, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
       {showPiP && (
         <div
           style={{
-            width: 158,
+            width: 192,
             height: 108,
-            borderRadius: 16,
-            border: '3px solid #2d1e12',
+            borderRadius: 14,
+            border: `3px solid ${fingerState.nearCameraEdge ? '#f59e0b' : '#2d1e12'}`,
             background: '#1c2e1e',
             overflow: 'hidden',
             boxShadow: '0 5px 14px rgba(0,0,0,0.4)',
@@ -72,7 +41,16 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
               <span>Tombol Angka</span>
             </div>
           ) : (
-            <canvas ref={canvasRef} width={220} height={150} style={{ width: '100%', height: '100%', display: 'block' }} />
+            <LiveCameraCanvas
+              videoRef={videoRef}
+              hands={fingerState.hands.map((h) => h.landmarks)}
+              isDetected={fingerState.isDetected}
+              nearEdge={fingerState.nearCameraEdge}
+              compact
+              maxWidth={280}
+              showReticle={false}
+              active={showPiP && isCameraActive && !isUsingMouse}
+            />
           )}
           <div
             className="tabular-nums"
@@ -80,7 +58,11 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
               position: 'absolute',
               bottom: 6,
               left: 6,
-              background: fingerState.isDetected ? '#22c55e' : '#fde047',
+              background: fingerState.nearCameraEdge
+                ? '#f59e0b'
+                : fingerState.isDetected
+                  ? '#22c55e'
+                  : '#fde047',
               color: '#0f172a',
               borderRadius: 8,
               padding: '2px 7px',
@@ -88,7 +70,11 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
               fontWeight: 900,
             }}
           >
-            {isUsingMouse ? 'MODE KLIK' : `${fingerState.totalFingers} JARI`}
+            {isUsingMouse
+              ? 'MODE KLIK'
+              : fingerState.nearCameraEdge
+                ? '⚠️ PINGGIR'
+                : `${fingerState.totalFingers} JARI`}
           </div>
         </div>
       )}

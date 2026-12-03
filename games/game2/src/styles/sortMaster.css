@@ -157,9 +157,11 @@ html, body {
   border: 5px solid #ffffff;
   border-radius: 28px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), 0 0 0 6px #63e6be;
-  padding: 30px 36px;
-  max-width: 680px;
+  padding: 24px 30px;
+  max-width: 720px;
   width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
   text-align: center;
   animation: smPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -306,14 +308,14 @@ html, body {
   position: absolute;
   bottom: 20px;
   right: 20px;
-  width: 170px;
-  height: 128px;
-  border-radius: 18px;
+  width: 192px;
+  height: 108px;
+  border-radius: 16px;
   overflow: hidden;
   border: 4px solid #ffffff;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   z-index: 15;
-  background: #000000;
+  background: #0f172a;
   transition: all 0.25s ease;
 }
 
@@ -327,8 +329,7 @@ html, body {
 .sm-webcam-video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
+  object-fit: contain;
 }
 
 .sm-webcam-badge {

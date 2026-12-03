@@ -38,4 +38,11 @@ Lalu buka **`http://127.0.0.1:5173`** di browser.
 - `npm run dev` — Otomatis sinkronisasi bundle game yang berubah lalu menjalankan server portal.
 - `npm run build` — Mem-build ulang `games/game1..game8` ke `public/games/` dan mem-build portal produksi ke `dist/`.
 - `npm run typecheck` — Menjalankan TypeScript typecheck untuk portal dan seluruh 8 game.
+- `npm test` — Menjalankan unit test inti controller & kamera (`scripts/controllerCore.test.ts`).
 - `npm run sync-games` — Memaksa build ulang seluruh `games/game1..game8` ke `public/games/`.
+
+## Fitur Kontrol Tangan & Kamera Lebar
+
+- **Kamera 16:9 Bebas Crop**: Meminta resolusi 16:9 (`1280×720` ideal dengan fallback aman) serta menyesuaikan rasio preview dan PiP tanpa pemotongan sisi.
+- **Zona Gerak Nyaman & Kalibrasi 1-Klik**: Gerakan tangan di dalam kotak zona nyaman (`reachGain` default `1.75x`, dapat diatur `1.0x–2.4x` dan dipusatkan ke posisi tangan kapan saja) memetakan 100% area layar tanpa membuat tangan keluar frame.
+- **One-Euro Filter & Grace Hold**: Responsif saat tangan digerakkan cepat, stabil saat membidik/menjepit, dan tetap mempertahankan drag selama jeda pelacakan singkat (`160ms`).
