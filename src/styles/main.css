@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap');
+
+:root {
+  --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --cream-paper: #fffdf7;
+  --warm-sand: #fef7e6;
+  --ink: #18181b;
+  --muted: #52525b;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--cream-paper);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-btn {
+  cursor: pointer;
+  font-family: var(--font-display);
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.tactile-btn:active {
+  transform: scale(0.97);
+}
+
+.tactile-btn:focus-visible,
+.portal-input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tactile-btn:hover {
+    transform: translateY(-2px);
+  }
+  .game-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.game-card {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.portal-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.portal-iframe {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #0f172a;
+}
+
+@keyframes pulse-bar {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+.loading-shimmer {
+  animation: pulse-bar 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-btn,
+  .game-card {
+    transition: none;
+  }
+  .loading-shimmer {
+    animation: none;
+  }
+}

@@ -1,0 +1,391 @@
+/* AGIMO Sort-Master — Visual Design System (Matches reference image) */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800;900&family=Nunito:wght@700;800;900&display=swap');
+
+:root {
+  --sm-font-main: 'Fredoka', 'Nunito', sans-serif;
+  --sm-mint-bg: #eafbf5;
+  --sm-mint-dark: #38d9a9;
+  --sm-blue-creature: #1c7ed6;
+  --sm-wood-base: #e6ab71;
+  --sm-wood-border: #99602e;
+  --sm-text-dark: #2c3e50;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0f172a;
+  font-family: var(--sm-font-main);
+  touch-action: none;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+}
+
+/* Master 16:9 Viewport */
+.sm-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 1920px;
+  max-height: 1080px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
+  background-color: #eafbf5;
+}
+
+/* Gameplay Canvas */
+.sm-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* Top UI Overlay */
+.sm-header-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.sm-header-overlay > * {
+  pointer-events: auto;
+}
+
+/* Top Left Badge */
+.sm-title-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #63e6be;
+  border-radius: 24px;
+  padding: 6px 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  color: #1864ab;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+/* Action Controls (Pause, Mute, PiP) */
+.sm-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sm-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid #d0ebff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sm-circle-btn:hover {
+  transform: scale(1.1);
+  background: #ffffff;
+  border-color: #339af0;
+  color: #1971c2;
+}
+
+/* Glossy Red Pause/Close Button */
+.sm-red-btn {
+  background: radial-gradient(circle at 35% 30%, #ff8787 0%, #fa5252 50%, #c92a2a 100%);
+  border: 3px solid #ffffff;
+  color: #ffffff;
+}
+
+.sm-red-btn:hover {
+  background: radial-gradient(circle at 35% 30%, #ffa8a8 0%, #ff6b6b 50%, #d6336c 100%);
+  transform: scale(1.12);
+}
+
+/* Modal Overlay */
+.sm-modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 24px;
+}
+
+/* Cartoon Modal Card */
+.sm-cartoon-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+  border: 5px solid #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35), 0 0 0 6px #63e6be;
+  padding: 30px 36px;
+  max-width: 680px;
+  width: 100%;
+  text-align: center;
+  animation: smPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes smPopIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.sm-title-main {
+  font-size: 38px;
+  font-weight: 900;
+  color: #1971c2;
+  text-shadow: 0 3px 0 #a5d8ff;
+  margin-bottom: 6px;
+}
+
+.sm-subtitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+/* Level Selection Cards */
+.sm-level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 18px 0 24px 0;
+}
+
+.sm-level-card {
+  background: #f1fbf7;
+  border: 3px solid #bbf0db;
+  border-radius: 18px;
+  padding: 16px 14px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.sm-level-card:hover {
+  transform: translateY(-3px);
+  border-color: #38d9a9;
+  background: #e6fcf2;
+  box-shadow: 0 8px 18px rgba(56, 217, 169, 0.25);
+}
+
+.sm-level-card.active {
+  background: #e7f5ff;
+  border-color: #339af0;
+  box-shadow: 0 0 0 4px #a5d8ff;
+}
+
+.sm-level-icon {
+  font-size: 32px;
+}
+
+.sm-level-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.sm-level-desc {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* Primary Action Buttons */
+.sm-btn-primary {
+  background: linear-gradient(180deg, #40c057 0%, #2f9e44 100%);
+  border: 4px solid #ffffff;
+  border-radius: 40px;
+  padding: 14px 44px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #1b642a;
+  box-shadow: 0 8px 24px rgba(47, 158, 68, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sm-btn-primary:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(47, 158, 68, 0.5);
+}
+
+.sm-btn-secondary {
+  background: linear-gradient(180deg, #339af0 0%, #1c7ed6 100%);
+  border: 3px solid #ffffff;
+  border-radius: 36px;
+  padding: 10px 24px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #115391;
+  box-shadow: 0 6px 18px rgba(28, 126, 214, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sm-btn-secondary:hover {
+  transform: translateY(-2px);
+}
+
+.sm-btn-outline {
+  background: #ffffff;
+  border: 2.5px solid #cbd5e1;
+  border-radius: 36px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sm-btn-outline:hover {
+  border-color: #94a3b8;
+  color: #1e293b;
+  transform: translateY(-1px);
+}
+
+/* Webcam PiP box */
+.sm-webcam-pip {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 170px;
+  height: 128px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 4px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 15;
+  background: #000000;
+  transition: all 0.25s ease;
+}
+
+.sm-webcam-pip.minimized {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sm-webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.sm-webcam-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  color: #fff;
+  font-weight: 700;
+}
+
+.sm-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #51cf66;
+}
+
+.sm-status-dot.off {
+  background: #fa5252;
+}
+
+/* Results grid stats */
+.sm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0 28px 0;
+}
+
+.sm-stat-box {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sm-stat-val {
+  font-size: 26px;
+  font-weight: 900;
+  color: #1971c2;
+}
+
+.sm-stat-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  margin-top: 4px;
+}

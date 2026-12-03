@@ -1,0 +1,188 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800;900&family=Nunito:wght@700;800;900&display=swap');
+
+:root {
+  --font-family: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  --tablet-green: #4cd137;
+  --tablet-green-dark: #37aa24;
+  --tablet-green-light: #64e351;
+  --tablet-black: #111827;
+  --ocean-blue: #24b9e9;
+  --ocean-dark: #0284c7;
+  --sand-beige: #dfb889;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0c1524;
+  font-family: var(--font-family);
+  color: #1e293b;
+}
+
+/* Tablet Outer Shell */
+.tablet-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+  padding: 16px;
+}
+
+.tablet-bezel {
+  position: relative;
+  width: min(94vw, calc(90vh * (16 / 9) + 80px));
+  height: min(90vh, calc(94vw * (9 / 16) + 45px));
+  background: linear-gradient(145deg, #5ae843, #38b225);
+  border: 5px solid #000000;
+  border-radius: 42px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    inset 0 4px 10px rgba(255, 255, 255, 0.4),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px 24px 44px; /* extra left padding for camera bezel */
+}
+
+/* Landscape Left Bezel Hardware Controls (as seen in image.png) */
+.tablet-hardware-left {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  z-index: 10;
+}
+
+.tablet-camera-lens {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 35% 35%, #334155, #000000);
+  border-radius: 50%;
+  border: 2px solid #000000;
+  box-shadow: inset 0 0 4px rgba(0, 255, 200, 0.4);
+}
+
+.tablet-sensor-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #000000;
+  border-radius: 50%;
+}
+
+.tablet-speaker-pill {
+  width: 6px;
+  height: 28px;
+  background-color: #1e293b;
+  border-radius: 4px;
+  border: 1.5px solid #000000;
+}
+
+/* Tablet Screen Glass (Inner 16:9 Viewport) */
+.tablet-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 5px solid #000000;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #24b9e9;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+}
+
+/* Game Canvas */
+.game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Instruction Banner at Top Left (Exact match to image.png) */
+.instruction-bar {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 8px 18px 8px 12px;
+  border-radius: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.speaker-btn {
+  background: #38bdf8;
+  border: 2.5px solid #000000;
+  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #0284c7;
+  transition: transform 0.1s ease, background-color 0.2s ease;
+  color: #000000;
+}
+
+.speaker-btn:hover {
+  background: #7dd3fc;
+  transform: translateY(-1px);
+}
+
+.speaker-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0284c7;
+}
+
+.instruction-text {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+/* Animations */
+@keyframes pulse-subtle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes bounce-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s infinite ease-in-out;
+}
+
+.animate-bounce-gentle {
+  animation: bounce-gentle 2.5s infinite ease-in-out;
+}
